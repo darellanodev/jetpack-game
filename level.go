@@ -19,8 +19,13 @@ var (
 	totalGameLevels int
 )
 
+type levelOptions struct {
+	enemyX, enemyY            int
+	planet, background, trees string
+}
+
 type Level struct {
-	enemyX, enemyY      int
+	levelOptions
 	number				int
 	title				string
 	platformPlaces		[5]string
@@ -55,7 +60,14 @@ func (f *Level) Load()  {
 
 	levelLines := splitLevelLines(level)
 
-	f.enemyX, f.enemyY, _ = levelEnemyStart(levelLines)
+	f.levelOptions, _ = parseLevelOptions(levelLines)
+	if f.background == "" {
+		// Keep the original two skies and reuse the first for later legacy levels.
+		f.background = "background1"
+		if f.number == 2 {
+			f.background = "background2"
+		}
+	}
 	f.title 			= levelLines[0]
 	f.platformPlaces[0] = levelLines[1]
 	f.platformPlaces[1] = levelLines[2]
@@ -77,29 +89,72 @@ func isLineValid(line string, platformRow bool) bool {
 	return strings.Trim(line, valid) == ""
 }
 
-// Seven-line levels retain the original spawn. An optional eighth line
-// sets the top-left corner of the enemy sprite in screen pixels.
-func levelEnemyStart(lines []string) (int, int, bool) {
-	if len(lines) == totalRowsTxt {
-		return objects.EnemyStartX, objects.EnemyStartY, true
+func (opts *levelOptions) setScenery(fields []string) bool {
+	if len(fields) < 2 || len(fields) > 3 {
+		return false
 	}
-	if len(lines) != totalRowsTxt+1 {
-		return 0, 0, false
+	opts.planet, opts.background = fields[0], fields[1]
+	// The backgrounds folder also contains the menu and blinking stars.
+	if !strings.HasPrefix(opts.background, "background") || !slices.Contains(backgroundsFilenameSprites, opts.background) {
+		return false
 	}
-	fields := strings.Fields(lines[totalRowsTxt])
-	if len(fields) != 3 || fields[0] != "enemy" {
-		return 0, 0, false
+	switch opts.planet {
+	case "fire":
+		opts.trees = "fire"
+	case "green", "ice":
+		opts.trees = "none"
+	default:
+		return false
 	}
-	x, xErr := strconv.Atoi(fields[1])
-	y, yErr := strconv.Atoi(fields[2])
-	return x, y, xErr == nil && yErr == nil &&
-		x >= 0 && x <= appWidth-objects.EnemySize && y >= 0 && y <= appHeight-objects.EnemySize
+	if len(fields) == 3 {
+		opts.trees = fields[2]
+	}
+	return opts.trees == "fire" || opts.trees == "none"
+}
+
+// A level can specify its enemy start and scenery once each, in either order.
+func parseLevelOptions(lines []string) (levelOptions, bool) {
+	opts := levelOptions{
+		enemyX: objects.EnemyStartX, enemyY: objects.EnemyStartY,
+		planet: "fire", trees: "fire",
+	}
+	if len(lines) < totalRowsTxt || len(lines) > totalRowsTxt+2 {
+		return opts, false
+	}
+	hasEnemy := false
+	for _, line := range lines[totalRowsTxt:] {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			return opts, false
+		}
+		switch fields[0] {
+		case "enemy":
+			if hasEnemy || len(fields) != 3 {
+				return opts, false
+			}
+			x, xErr := strconv.Atoi(fields[1])
+			y, yErr := strconv.Atoi(fields[2])
+			if xErr != nil || yErr != nil || x < 0 || x > appWidth-objects.EnemySize ||
+				y < 0 || y > appHeight-objects.EnemySize {
+				return opts, false
+			}
+			opts.enemyX, opts.enemyY = x, y
+			hasEnemy = true
+		case "planet":
+			if opts.background != "" || !opts.setScenery(fields[1:]) {
+				return opts, false
+			}
+		default:
+			return opts, false
+		}
+	}
+	return opts, true
 }
 
 func isLevelValid(level string) bool {
 
 	lines := splitLevelLines(level)
-	if _, _, ok := levelEnemyStart(lines); !ok {
+	if _, ok := parseLevelOptions(lines); !ok {
 		return false
 	}
 

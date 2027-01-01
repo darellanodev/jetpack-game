@@ -2,7 +2,6 @@ package main
 
 import (
 	"image/color"
-	"strconv"
 
 	"github.com/darellanodev/jetpack-game/lib"
 	"github.com/darellanodev/jetpack-game/objects"
@@ -46,8 +45,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		g.planets.Draw(screen, canSkip)
 	} else {
 
-		backgroundSpriteName := "background" + strconv.Itoa(g.level.number)
-		lib.DrawNormalImage(screen, sprites[backgroundSpriteName], 0, 0)
+		lib.DrawNormalImage(screen, sprites[g.level.background], 0, 0)
 
 		// trees
 		for _, tree := range g.trees {
