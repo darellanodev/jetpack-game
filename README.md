@@ -120,9 +120,13 @@ Each level is a place on a planet, with its own title and layout:
 
 ## Play on Itch.io
 
+Last version uploaded to Itch.io (may not be the latest build).
+
 <https://darellanodev.itch.io/mini-jetpack>
 
 ## Try it online
+
+Latest build from GitHub (usually more up to date).
 
 <https://darellanodev.github.io/tryitonline/jetpack/index.html>
 
