@@ -121,14 +121,6 @@ func (g *Game) Init() error {
 		sprites["lava_drop"],
 	}
 
-	treeSprites := []*ebiten.Image{
-		sprites["fire_tree_01"],
-		sprites["fire_tree_02"],
-		sprites["fire_tree_03"],
-		sprites["fire_tree_04"],
-		sprites["fire_tree_05"],
-	}
-
 	hudSprites := []*ebiten.Image{
 		sprites["hud"],
 		sprites["live"],
@@ -160,14 +152,6 @@ func (g *Game) Init() error {
 		objects.NewFloor(floorSprites), 
 		objects.NewFloor(floorSprites), 
 		objects.NewFloor(floorSprites),
-	}
-	treeY := appHeight - floorHeight - objects.TreeHeight 
-	g.trees = []*objects.Tree{
-		objects.NewTree(treeSprites[0], 200, treeY),
-		objects.NewTree(treeSprites[1], 300, treeY),
-		objects.NewTree(treeSprites[2], 400, treeY),
-		objects.NewTree(treeSprites[3], 500, treeY),
-		objects.NewTree(treeSprites[4], 600, treeY),
 	}
 	g.mainmenu = objects.NewMainmenu(sprites["mainmenu"])
 
@@ -231,20 +215,21 @@ func (g *Game) placeLevelFloors() {
 
 
 func (g *Game) placeLevelTrees() {
-	i := 0
+	g.trees = nil
+	if g.level.trees == "none" {
+		return
+	}
+	y := appHeight - floorHeight - objects.TreeHeight
 	for _, floor := range g.floors {
-		if floor.FloorType == objects.FloorNormal {
-			if i < len(g.trees) {
-				randValue := rand.Intn(100)
-				floorPosX, _ := floor.Position()
-				rocketX := g.rocket.GetX()
-				isRocketFloor := (floorPosX <= rocketX) && ((floorPosX + floorWidth) >= rocketX)
-				posX := objects.CalculateTreePositionX(floorPosX, randValue, isRocketFloor)
-				posY := appHeight - floorHeight - objects.TreeHeight
-				g.trees[i].MoveTo(posX, posY)
-				i++
-			}
+		if floor.FloorType != objects.FloorNormal || len(g.trees) == len(treesSprites) {
+			continue
 		}
+		floorX, _ := floor.Position()
+		rocketX := g.rocket.GetX()
+		isRocketFloor := floorX <= rocketX && rocketX <= floorX+floorWidth
+		x := objects.CalculateTreePositionX(floorX, rand.Intn(100), isRocketFloor)
+		sprite := sprites[treesSprites[len(g.trees)]]
+		g.trees = append(g.trees, objects.NewTree(sprite, x, y))
 	}
 }
 

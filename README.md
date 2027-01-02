@@ -59,9 +59,19 @@ out of lives, it is game over. In both cases press `Enter` to play again.
 ### Levels and planets
 
 Level files in `assets/levels/` have a title, five platform rows and a floor
-row. To place the enemy, append an eighth line such as `enemy 300 240`.
-The coordinates are the top-left corner in pixels (x from 0 to 896, y from
-0 to 640). Without this line the enemy starts at (187, 500).
+row. After the floor you can add either or both of these lines, once each
+and in either order.
+
+- `enemy 300 240` sets the top-left corner of the enemy in pixels (x from 0
+  to 896, y from 0 to 640). The default is (187, 500).
+- `planet fire background2` selects a planet (`fire`, `green` or `ice`) and
+  one of the two available skies (`background1` or `background2`). Fire
+  levels use fire trees. The other planets have no trees by default. Append
+  `fire` or `none` to override this, e.g. `planet fire background1 none`.
+
+Without a planet line, the level uses fire trees and the first background,
+except for level 2, which keeps its original second background. The planet
+setting controls scenery only and does not add new enemies or physics.
 
 Each level is a place on a planet, with its own title and layout:
 

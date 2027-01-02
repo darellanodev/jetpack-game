@@ -5,3 +5,4 @@ first lava floor
 000000
 000000
 113111
+planet fire background1
