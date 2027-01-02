@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	"math/rand"
 	"strconv"
 
@@ -10,7 +11,7 @@ import (
 )
 
 func (g *Game) Update() error {
-	
+
 	if g.blackfader.IsActive() {
 		g.blackfader.Update()
 		if g.blackfader.IsMaxOpaque() {
@@ -18,7 +19,7 @@ func (g *Game) Update() error {
 		}
 	}
 
-	if g.status == GameStatusResetGame {	
+	if g.status == GameStatusResetGame {
 		g.level.Reinit()
 		g.player.RestartLives()
 		g.player.InmuneToDamageTime = 0
@@ -27,7 +28,22 @@ func (g *Game) Update() error {
 	}
 
 	if g.status == GameStatusMainMenu {
+		mouseX, mouseY := ebiten.CursorPosition()
+		linkBounds := mainMenuRepoLinkBounds()
+		g.repoLinkHovered = mouseX >= linkBounds.Min.X && mouseX < linkBounds.Max.X &&
+			mouseY >= linkBounds.Min.Y && mouseY < linkBounds.Max.Y
+		if g.repoLinkHovered {
+			ebiten.SetCursorShape(ebiten.CursorShapePointer)
+			if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+				if err := openURL(repoURL); err != nil {
+					log.Printf("could not open %s: %v", repoURL, err)
+				}
+			}
+		} else {
+			ebiten.SetCursorShape(ebiten.CursorShapeDefault)
+		}
 		if inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
+			ebiten.SetCursorShape(ebiten.CursorShapeDefault)
 			g.blackfader.Activate(int(GameStatusTravelingToPlanet))
 		} else {
 			return nil
@@ -103,7 +119,7 @@ func (g *Game) Update() error {
 
 			g.rocket.Landing()
 
-			g.smoke.MoveTo(g.rocket.GetX() + objects.RocketWidth/2, g.rocket.GetY() + objects.RocketHeight)
+			g.smoke.MoveTo(g.rocket.GetX()+objects.RocketWidth/2, g.rocket.GetY()+objects.RocketHeight)
 		} else {
 			g.rocket.MoveTo(g.rocket.GetX(), g.rocket.LandedY)
 			g.status = GameStatusPlaying
@@ -118,7 +134,7 @@ func (g *Game) Update() error {
 
 			g.rocket.TakeOff()
 
-			g.smoke.MoveTo(g.rocket.GetX() + objects.RocketWidth/2, g.rocket.GetY() + objects.RocketHeight)
+			g.smoke.MoveTo(g.rocket.GetX()+objects.RocketWidth/2, g.rocket.GetY()+objects.RocketHeight)
 		} else {
 
 			if g.level.number == totalGameLevels {
@@ -224,18 +240,18 @@ func (g *Game) Update() error {
 	}
 
 	if g.status == GameStatusGameOver || g.status == GameStatusGameComplete {
-		
+
 		if inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
 			g.status = GameStatusResetGame
 		}
-		
+
 		return nil
 	}
 
 	// check for collisions
 	if g.status == GameStatusPlaying {
 
-		var isCollidingPlayerWithEnemy, 
+		var isCollidingPlayerWithEnemy,
 			isCollidingPlayerWithJumpingLavadrop,
 			isCollidingPlayerWithLava bool
 
@@ -266,8 +282,6 @@ func (g *Game) Update() error {
 
 			}
 		}
-		
-		
 
 		// collision with fuel
 		isCollidingPlayerWithFuel := false

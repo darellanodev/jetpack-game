@@ -31,32 +31,33 @@ const (
 type Game struct {
 	life                    lifeDrop
 	lavaPlatforms           []lavaPlatform
-	player 			  		*objects.Player
-	blackfader 		  		*objects.Blackfader
-	enemy  			  		*objects.Enemy
-	fuel   			  		*objects.Fuel
-	rocket			  		*objects.Rocket
-	mainmenu 				*objects.Mainmenu
-	trees			  		[]*objects.Tree
-	platforms		  		[]*objects.Platform
-	floors			  		[]*objects.Floor
-	blinkingStars	  		[]*objects.BlinkingStar
-	smoke			  		*particles.ParticlesSystem
-	explosion		  		*particles.ParticlesSystem
-	level			  		*Level
-	hud				  		*hud.Hud
-	planets					*scenes.Planets
+	player                  *objects.Player
+	blackfader              *objects.Blackfader
+	enemy                   *objects.Enemy
+	fuel                    *objects.Fuel
+	rocket                  *objects.Rocket
+	mainmenu                *objects.Mainmenu
+	trees                   []*objects.Tree
+	platforms               []*objects.Platform
+	floors                  []*objects.Floor
+	blinkingStars           []*objects.BlinkingStar
+	smoke                   *particles.ParticlesSystem
+	explosion               *particles.ParticlesSystem
+	level                   *Level
+	hud                     *hud.Hud
+	planets                 *scenes.Planets
 	changeBlinkingStarsTime int
-	showSmokeTime     		int
-	showExplosionTime 		int
-	pauseTime 		  		int
-	soundTime 		  		int
-	soundTextTime	  		int
-	pausePressed 	  		bool
-	soundPressed	  		bool
-	status			  		GameStatus
-	travelingTextTime 		int
-	count			  		int
+	showSmokeTime           int
+	showExplosionTime       int
+	pauseTime               int
+	soundTime               int
+	soundTextTime           int
+	pausePressed            bool
+	soundPressed            bool
+	repoLinkHovered         bool
+	status                  GameStatus
+	travelingTextTime       int
+	count                   int
 }
 
 func (g *Game) Init() error {
@@ -132,32 +133,31 @@ func (g *Game) Init() error {
 	g.enemy = objects.NewEnemy(enemySprites)
 	g.fuel = objects.NewFuel(sprites["fuel"], sprites["parachute"])
 	g.rocket = objects.NewRocket(rocketSprites)
-	
+
 	g.hud = hud.NewHud(hudSprites)
 	g.level = NewLevel()
 	g.smoke = particles.NewSmoke(sprites["smoke"])
 	g.explosion = particles.NewExplosion(sprites["explosion"])
-	
+
 	g.planets = scenes.NewPlanets(planetsSprites, rocketSprites, planetsHudSprites, planetsBackgrounds)
 	g.planets.Init()
 
 	g.blinkingStars = []*objects.BlinkingStar{
-		objects.NewBlinkingStar(sprites["blinking_star"]), 
+		objects.NewBlinkingStar(sprites["blinking_star"]),
 		objects.NewBlinkingStar(sprites["blinking_star"]),
 	}
 	g.floors = []*objects.Floor{
-		objects.NewFloor(floorSprites), 
-		objects.NewFloor(floorSprites), 
-		objects.NewFloor(floorSprites), 
-		objects.NewFloor(floorSprites), 
-		objects.NewFloor(floorSprites), 
+		objects.NewFloor(floorSprites),
+		objects.NewFloor(floorSprites),
+		objects.NewFloor(floorSprites),
+		objects.NewFloor(floorSprites),
+		objects.NewFloor(floorSprites),
 		objects.NewFloor(floorSprites),
 	}
 	g.mainmenu = objects.NewMainmenu(sprites["mainmenu"])
 
 	return nil
 
-	
 }
 
 func (g *Game) putFuelIntoRocket() {
@@ -212,8 +212,6 @@ func (g *Game) placeLevelFloors() {
 	}
 }
 
-
-
 func (g *Game) placeLevelTrees() {
 	g.trees = nil
 	if g.level.trees == "none" {
@@ -232,7 +230,6 @@ func (g *Game) placeLevelTrees() {
 		g.trees = append(g.trees, objects.NewTree(sprite, x, y))
 	}
 }
-
 
 func pickupLanding(platforms []*objects.Platform) (int, int) {
 	// Some cells in the level grid lie beyond the playable area.
@@ -261,13 +258,12 @@ func (g *Game) restartFuel() {
 
 }
 
-
 func (g *Game) restartLevel() {
 	g.restartPlayer()
 	g.restartFuel()
 }
 
-func (g* Game) restartPlayer() {
+func (g *Game) restartPlayer() {
 	g.player.Restart(g.rocket.GetX() - 30)
 }
 
@@ -277,15 +273,15 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeigh
 
 func NewGame() *Game {
 	g := &Game{
-		pausePressed: 		false,
-		pauseTime: 			0,
-		soundPressed:		false,
-		soundTime:			0,
-		status: 			GameStatusMainMenu,
-		travelingTextTime:  travelingTextMaxTime,
-		count:				0,
-		soundTextTime:		0,
-		showSmokeTime:      0,
+		pausePressed:      false,
+		pauseTime:         0,
+		soundPressed:      false,
+		soundTime:         0,
+		status:            GameStatusMainMenu,
+		travelingTextTime: travelingTextMaxTime,
+		count:             0,
+		soundTextTime:     0,
+		showSmokeTime:     0,
 	}
 
 	return g
