@@ -47,14 +47,14 @@ out of lives, it is game over. In both cases press `Enter` to play again.
 
 ### Controls
 
-| Key | Action |
-| --- | --- |
-| `A` / `D` or `←` / `→` | Walk or steer while flying |
-| `W` or `↑` | Fire the jetpack (hold to fly) |
-| `P` | Pause / resume |
-| `S` | Sound on / off |
-| `Enter` | Start, restart or continue |
-| `X` | Skip the planet travel intro |
+| Key                    | Action                         |
+| ---------------------- | ------------------------------ |
+| `A` / `D` or `←` / `→` | Walk or steer while flying     |
+| `W` or `↑`             | Fire the jetpack (hold to fly) |
+| `P`                    | Pause / resume                 |
+| `S`                    | Sound on / off                 |
+| `Enter`                | Start, restart or continue     |
+| `X`                    | Skip the planet travel intro   |
 
 ### Levels and planets
 
@@ -75,12 +75,12 @@ setting controls scenery only and does not add new enemies or physics.
 
 Each level is a place on a planet, with its own title and layout:
 
-- **Fire Planet**: Level 1 *first lava floor* and Level 2 *fire everywhere*.
+- **Fire Planet**: Level 1 _first lava floor_ and Level 2 _fire everywhere_.
   The ground is made of normal floors and lava floors, with platforms
   floating above it.
-- **Green Planet** *(planned)*: a new enemy that climbs tree trunks and
+- **Green Planet** _(planned)_: a new enemy that climbs tree trunks and
   throws bananas.
-- **Ice Planet** *(planned)*: slippery ice floors.
+- **Ice Planet** _(planned)_: slippery ice floors.
 
 ### Enemies and hazards
 
@@ -128,7 +128,7 @@ Last version uploaded to Itch.io (may not be the latest build).
 
 Latest build from GitHub (usually more up to date).
 
-<https://darellanodev.github.io/tryitonline/jetpack/index.html>
+<https://darellanodev.github.io/jetpack-game/>
 
 ## Build for web
 
