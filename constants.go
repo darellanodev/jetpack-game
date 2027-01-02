@@ -1,5 +1,7 @@
 package main
 
+var appVersion = "0.1.0"
+
 const (
 	appWidth            = 1024
 	appHeight           = 768

@@ -7,4 +7,4 @@
 
 `index.html` and `style.css` in this folder are the loading page.
 Keep your screenshots in `screenshots/`. Upload them by hand. They are not in the zip.
-The script does not change the version number in the game menu.
+The script sets the version number shown in the game menu from the `<version>` argument.

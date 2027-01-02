@@ -41,6 +41,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	if g.status == GameStatusMainMenu {
 		g.mainmenu.Draw(screen)
+		versionLabel := "v" + appVersion
+		bounds := text.BoundString(lib.MplusSmallFont, versionLabel)
+		x := appWidth - bounds.Dx() - 24
+		y := appHeight - 24
+		text.Draw(screen, versionLabel, lib.MplusSmallFont, x, y, color.White)
 	} else if g.status == GameStatusTravelingToPlanet {
 		canSkip := !g.blackfader.IsActive()
 		g.planets.Draw(screen, canSkip)

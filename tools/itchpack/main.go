@@ -57,10 +57,13 @@ func run(args []string) error {
 	}
 	defer os.RemoveAll(tmp)
 
+	bareVersion := strings.TrimPrefix(version, "v")
+
 	fmt.Println("Building WebAssembly...")
 	wasm := filepath.Join(tmp, "jetpackgame.wasm")
 	env := []string{"GOOS=js", "GOARCH=wasm"}
-	if err := goCommand(env, "build", "-trimpath", "-ldflags=-s -w", "-o", wasm, "."); err != nil {
+	ldflags := fmt.Sprintf("-ldflags=-s -w -X main.appVersion=%s", bareVersion)
+	if err := goCommand(env, "build", "-trimpath", ldflags, "-o", wasm, "."); err != nil {
 		return fmt.Errorf("build failed: %w", err)
 	}
 
@@ -73,7 +76,7 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
-	page = bytes.ReplaceAll(page, []byte("{{VERSION}}"), []byte("v"+strings.TrimPrefix(version, "v")))
+	page = bytes.ReplaceAll(page, []byte("{{VERSION}}"), []byte("v"+bareVersion))
 
 	files := map[string][]byte{"index.html": page, "wasm_exec.js": runtimeJS}
 	for name, path := range map[string]string{
